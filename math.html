@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathMaster - Математический помощник</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjs@11.8.0/lib/browser/math.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: #1a1a1a;
+            --accent-color: #e63946;
+            --accent-hover: #ff4d5a;
+            --text-color: #f1faee;
+            --border-color: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--secondary-bg);
+            padding: 20px 0;
+            border-bottom: 2px solid var(--accent-color);
+            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.2);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(230, 57, 70, 0.5);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 25px;
+        }
+
+        nav ul li a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav ul li a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        nav ul li a:hover::before {
+            width: 100%;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 30px;
+            color: var(--accent-color);
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: var(--accent-color);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .tool-card {
+            background-color: var(--secondary-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background-color: var(--accent-color);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.2);
+        }
+
+        .tool-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .tool-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--accent-color);
+        }
+
+        .tool-card p {
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 57, 70, 0.4);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .tool-section {
+            background-color: var(--secondary-bg);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .tool-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 12px;
+            background-color: #222;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            color: var(--text-color);
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #222;
+            border-radius: 5px;
+            border-left: 4px solid var(--accent-color);
+            white-space: pre-wrap;
+        }
+
+        .matrix-input {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .matrix-input input {
+            text-align: center;
+        }
+
+        .graph-container {
+            width: 100%;
+            height: 400px;
+            background-color: #222;
+            border-radius: 5px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .data-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .data-input input {
+            width: 80px;
+            text-align: center;
+        }
+
+        .combo-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .combo-controls input {
+            width: 100px;
+        }
+
+        footer {
+            background-color: var(--secondary-bg);
+            padding: 30px 0;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+            margin-top: 50px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .footer-links a {
+            color: var(--text-color);
+            margin-left: 20px;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 20px;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0 10px;
+            }
+            
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .footer-links a {
+                margin: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">MathMaster</div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link" data-section="home">Главная</a></li>
+                        <li><a href="#" class="nav-link" data-section="integrals">Интегралы</a></li>
+                        <li><a href="#" class="nav-link" data-section="matrices">Матрицы</a></li>
+                        <li><a href="#" class="nav-link" data-section="graphs">Графики</a></li>
+                        <li><a href="#" class="nav-link" data-section="equations">Уравнения</a></li>
+                        <li><a href="#" class="nav-link" data-section="statistics">Статистика</a></li>
+                        <li><a href="#" class="nav-link" data-section="combinatorics">Комбинаторика</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Главная секция -->
+            <section id="home" class="tool-section active">
+                <h2 class="section-title">Добро пожаловать в MathMaster</h2>
+                <p style="text-align: center; margin-bottom: 30px; font-size: 18px;">
+                    Мощный математический помощник для решения различных задач
+                </p>
+                
+                <div class="tools-grid">
+                    <div class="tool-card">
+                        <h3>Решение интегралов</h3>
+                        <p>Вычисление определенных и неопределенных интегралов с пошаговым решением.</p>
+                        <button class="btn nav-link" data-section="integrals">Перейти</button>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h3>Работа с матрицами</h3>
+                        <p>Операции с матрицами: сложение, умножение, нахождение определителя и обратной матрицы.</p>
+                        <button class="btn nav-link" data-section="matrices">Перейти</button>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h3>Построение графиков</h3>
+                        <p>Визуализация функций, построение графиков с настройкой параметров.</p>
+                        <button class="btn nav-link" data-section="graphs">Перейти</button>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h3>Решение уравнений</h3>
+                        <p>Решение линейных, квадратных и других типов уравнений с подробным решением.</p>
+                        <button class="btn nav-link" data-section="equations">Перейти</button>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h3>Статистика</h3>
+                        <p>Вычисление среднего значения, дисперсии, стандартного отклонения и других статистических показателей.</p>
+                        <button class="btn nav-link" data-section="statistics">Перейти</button>
+                    </div>
+                    
+                    <div class="tool-card">
+                        <h3>Комбинаторика</h3>
+                        <p>Расчет перестановок, сочетаний и размещений с формулами и объяснениями.</p>
+                        <button class="btn nav-link" data-section="combinatorics">Перейти</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Секция интегралов -->
+            <section id="integrals" class="tool-section">
+                <h2 class="section-title">Решение интегралов</h2>
+                
+                <div class="input-group">
+                    <label for="integral-function">Введите функцию для интегрирования:</label>
+                    <input type="text" id="integral-function" placeholder="например: x^2 + 3*x - 5" value="x^2">
+                </div>
+                
+                <div class="input-group">
+                    <label for="integral-variable">Переменная интегрирования:</label>
+                    <input type="text" id="integral-variable" value="x" style="width: 60px;">
+                </div>
+                
+                <div class="input-group">
+                    <label>Тип интеграла:</label>
+                    <div>
+                        <input type="radio" id="indefinite" name="integral-type" checked>
+                        <label for="indefinite" style="display: inline; margin-right: 20px;">Неопределенный</label>
+                        
+                        <input type="radio" id="definite" name="integral-type">
+                        <label for="definite" style="display: inline;">Определенный</label>
+                    </div>
+                </div>
+                
+                <div id="definite-limits" style="display: none;">
+                    <div class="input-group">
+                        <label for="lower-limit">Нижний предел:</label>
+                        <input type="text" id="lower-limit" placeholder="например: 0" value="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="upper-limit">Верхний предел:</label>
+                        <input type="text" id="upper-limit" placeholder="например: 1" value="1">
+                    </div>
+                </div>
+                
+                <button class="btn" id="calculate-integral">Вычислить интеграл</button>
+                
+                <div class="result" id="integral-result">
+                    Результат появится здесь после вычисления
+                </div>
+            </section>
+
+            <!-- Секция матриц -->
+            <section id="matrices" class="tool-section">
+                <h2 class="section-title">Работа с матрицами</h2>
+                
+                <div class="input-group">
+                    <label>Выберите операцию:</label>
+                    <select id="matrix-operation">
+                        <option value="determinant">Найти определитель</option>
+                        <option value="inverse">Найти обратную матрицу</option>
+                        <option value="multiply">Умножение матриц</option>
+                        <option value="add">Сложение матриц</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>Матрица A (3x3):</label>
+                    <div class="matrix-input" id="matrix-a">
+                        <input type="number" value="1">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="1">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="1">
+                    </div>
+                </div>
+                
+                <div class="input-group" id="matrix-b-container" style="display: none;">
+                    <label>Матрица B (3x3):</label>
+                    <div class="matrix-input" id="matrix-b">
+                        <input type="number" value="2">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="2">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="0">
+                        <input type="number" value="2">
+                    </div>
+                </div>
+                
+                <button class="btn" id="calculate-matrix">Вычислить</button>
+                
+                <div class="result" id="matrix-result">
+                    Результат появится здесь после вычисления
+                </div>
+            </section>
+
+            <!-- Секция графиков -->
+            <section id="graphs" class="tool-section">
+                <h2 class="section-title">Построение графиков</h2>
+                
+                <div class="input-group">
+                    <label for="graph-function">Введите функцию для построения графика:</label>
+                    <input type="text" id="graph-function" placeholder="например: sin(x)" value="sin(x)">
+                </div>
+                
+                <div class="input-group">
+                    <label for="x-min">Минимальное значение X:</label>
+                    <input type="number" id="x-min" value="-10">
+                </div>
+                
+                <div class="input-group">
+                    <label for="x-max">Максимальное значение X:</label>
+                    <input type="number" id="x-max" value="10">
+                </div>
+                
+                <button class="btn" id="draw-graph">Построить график</button>
+                
+                <div class="graph-container" id="graph-container">
+                    <!-- График будет построен здесь -->
+                </div>
+            </section>
+
+            <!-- Секция уравнений -->
+            <section id="equations" class="tool-section">
+                <h2 class="section-title">Решение уравнений</h2>
+                
+                <div class="input-group">
+                    <label>Тип уравнения:</label>
+                    <select id="equation-type">
+                        <option value="linear">Линейное уравнение</option>
+                        <option value="quadratic">Квадратное уравнение</option>
+                        <option value="system">Система уравнений</option>
+                    </select>
+                </div>
+                
+                <div id="linear-equation" class="equation-input">
+                    <div class="input-group">
+                        <label>Уравнение вида: ax + b = 0</label>
+                    </div>
+                    <div class="input-group">
+                        <label for="linear-a">Коэффициент a:</label>
+                        <input type="number" id="linear-a" value="2">
+                    </div>
+                    <div class="input-group">
+                        <label for="linear-b">Коэффициент b:</label>
+                        <input type="number" id="linear-b" value="-4">
+                    </div>
+                </div>
+                
+                <div id="quadratic-equation" class="equation-input" style="display: none;">
+                    <div class="input-group">
+                        <label>Уравнение вида: ax² + bx + c = 0</label>
+                    </div>
+                    <div class="input-group">
+                        <label for="quadratic-a">Коэффициент a:</label>
+                        <input type="number" id="quadratic-a" value="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="quadratic-b">Коэффициент b:</label>
+                        <input type="number" id="quadratic-b" value="-3">
+                    </div>
+                    <div class="input-group">
+                        <label for="quadratic-c">Коэффициент c:</label>
+                        <input type="number" id="quadratic-c" value="2">
+                    </div>
+                </div>
+                
+                <div id="system-equation" class="equation-input" style="display: none;">
+                    <div class="input-group">
+                        <label>Система уравнений:</label>
+                    </div>
+                    <div class="input-group">
+                        <label>Первое уравнение: a₁x + b₁y = c₁</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="system-a1" value="2" placeholder="a₁">
+                            <input type="number" id="system-b1" value="3" placeholder="b₁">
+                            <input type="number" id="system-c1" value="7" placeholder="c₁">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Второе уравнение: a₂x + b₂y = c₂</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="system-a2" value="1" placeholder="a₂">
+                            <input type="number" id="system-b2" value="-1" placeholder="b₂">
+                            <input type="number" id="system-c2" value="1" placeholder="c₂">
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" id="solve-equation">Решить уравнение</button>
+                
+                <div class="result" id="equation-result">
+                    Результат появится здесь после решения
+                </div>
+            </section>
+
+            <!-- Секция статистики -->
+            <section id="statistics" class="tool-section">
+                <h2 class="section-title">Статистические вычисления</h2>
+                
+                <div class="input-group">
+                    <label>Введите данные (через запятую или пробел):</label>
+                    <input type="text" id="stat-data" placeholder="например: 5, 7, 8, 9, 10, 12" value="5, 7, 8, 9, 10, 12">
+                </div>
+                
+                <div class="input-group">
+                    <label>Выберите вычисления:</label>
+                    <div>
+                        <input type="checkbox" id="stat-mean" checked>
+                        <label for="stat-mean" style="display: inline; margin-right: 15px;">Среднее значение</label>
+                        
+                        <input type="checkbox" id="stat-median">
+                        <label for="stat-median" style="display: inline; margin-right: 15px;">Медиана</label>
+                        
+                        <input type="checkbox" id="stat-mode">
+                        <label for="stat-mode" style="display: inline; margin-right: 15px;">Мода</label>
+                        
+                        <input type="checkbox" id="stat-variance">
+                        <label for="stat-variance" style="display: inline; margin-right: 15px;">Дисперсия</label>
+                        
+                        <input type="checkbox" id="stat-stddev">
+                        <label for="stat-stddev" style="display: inline;">Стандартное отклонение</label>
+                    </div>
+                </div>
+                
+                <button class="btn" id="calculate-statistics">Вычислить</button>
+                
+                <div class="result" id="statistics-result">
+                    Результат появится здесь после вычисления
+                </div>
+            </section>
+
+            <!-- Секция комбинаторики -->
+            <section id="combinatorics" class="tool-section">
+                <h2 class="section-title">Комбинаторные вычисления</h2>
+                
+                <div class="input-group">
+                    <label>Выберите тип вычисления:</label>
+                    <select id="combinatorics-type">
+                        <option value="permutation">Перестановки (P)</option>
+                        <option value="arrangement">Размещения (A)</option>
+                        <option value="combination">Сочетания (C)</option>
+                    </select>
+                </div>
+                
+                <div class="combo-controls">
+                    <div class="input-group">
+                        <label for="combo-n">n (общее количество элементов):</label>
+                        <input type="number" id="combo-n" value="5" min="1">
+                    </div>
+                    
+                    <div class="input-group" id="combo-k-container">
+                        <label for="combo-k">k (выбираемых элементов):</label>
+                        <input type="number" id="combo-k" value="3" min="1">
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="combo-elements">Элементы (через запятую, необязательно):</label>
+                    <input type="text" id="combo-elements" placeholder="например: A, B, C, D, E">
+                </div>
+                
+                <button class="btn" id="calculate-combinatorics">Вычислить</button>
+                
+                <div class="result" id="combinatorics-result">
+                    Результат появится здесь после вычисления
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">MathMaster</div>
+                <div class="footer-links">
+                    <a href="#">О нас</a>
+                    <a href="#">Контакты</a>
+                    <a href="#">Помощь</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Навигация по разделам
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    
+                    // Скрыть все секции
+                    document.querySelectorAll('.tool-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    // Показать выбранную секцию
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+
+            // Переключение типа интеграла
+            document.getElementById('definite').addEventListener('change', function() {
+                document.getElementById('definite-limits').style.display = this.checked ? 'block' : 'none';
+            });
+            
+            document.getElementById('indefinite').addEventListener('change', function() {
+                document.getElementById('definite-limits').style.display = this.checked ? 'none' : 'block';
+            });
+
+            // Переключение операций с матрицами
+            document.getElementById('matrix-operation').addEventListener('change', function() {
+                const operation = this.value;
+                const matrixBContainer = document.getElementById('matrix-b-container');
+                
+                if (operation === 'multiply' || operation === 'add') {
+                    matrixBContainer.style.display = 'block';
+                } else {
+                    matrixBContainer.style.display = 'none';
+                }
+            });
+
+            // Переключение типа уравнений
+            document.getElementById('equation-type').addEventListener('change', function() {
+                const type = this.value;
+                
+                // Скрыть все типы уравнений
+                document.querySelectorAll('.equation-input').forEach(input => {
+                    input.style.display = 'none';
+                });
+                
+                // Показать выбранный тип
+                document.getElementById(`${type}-equation`).style.display = 'block';
+            });
+
+            // Переключение типа комбинаторики
+            document.getElementById('combinatorics-type').addEventListener('change', function() {
+                const type = this.value;
+                const kContainer = document.getElementById('combo-k-container');
+                
+                if (type === 'permutation') {
+                    kContainer.style.display = 'none';
+                } else {
+                    kContainer.style.display = 'block';
+                }
+            });
+
+            // Назначение обработчиков для кнопок
+            document.getElementById('calculate-integral').addEventListener('click', calculateIntegral);
+            document.getElementById('calculate-matrix').addEventListener('click', calculateMatrix);
+            document.getElementById('draw-graph').addEventListener('click', drawGraph);
+            document.getElementById('solve-equation').addEventListener('click', solveEquation);
+            document.getElementById('calculate-statistics').addEventListener('click', calculateStatistics);
+            document.getElementById('calculate-combinatorics').addEventListener('click', calculateCombinatorics);
+        }
+
+        // Функции для работы с интегралами
+        function calculateIntegral() {
+            const functionText = document.getElementById('integral-function').value;
+            const variable = document.getElementById('integral-variable').value;
+            const isDefinite = document.getElementById('definite').checked;
+            
+            let resultText = `Интеграл от функции: ${functionText} по переменной ${variable}`;
+            
+            try {
+                if (isDefinite) {
+                    const lowerLimit = parseFloat(document.getElementById('lower-limit').value);
+                    const upperLimit = parseFloat(document.getElementById('upper-limit').value);
+                    resultText += ` в пределах от ${lowerLimit} до ${upperLimit}`;
+                    
+                    // Используем math.js для вычисления интеграла
+                    const expr = math.compile(functionText);
+                    const step = (upperLimit - lowerLimit) / 1000;
+                    let sum = 0;
+                    
+                    for (let x = lowerLimit; x < upperLimit; x += step) {
+                        const y1 = expr.evaluate({[variable]: x});
+                        const y2 = expr.evaluate({[variable]: x + step});
+                        sum += (y1 + y2) * step / 2;
+                    }
+                    
+                    resultText += `\n\nРезультат: ${sum.toFixed(6)}`;
+                } else {
+                    // Для неопределенного интеграла просто покажем формулу
+                    const integral = math.derivative(functionText, variable).toString();
+                    resultText += `\n\nПервообразная: ${integral} + C`;
+                }
+            } catch (error) {
+                resultText += `\n\nОшибка: ${error.message}`;
+            }
+            
+            document.getElementById('integral-result').textContent = resultText;
+        }
+
+        // Функции для работы с матрицами
+        function calculateMatrix() {
+            const operation = document.getElementById('matrix-operation').value;
+            const matrixA = getMatrixValues('matrix-a');
+            let resultText = '';
+            
+            try {
+                const A = math.matrix([
+                    [matrixA[0], matrixA[1], matrixA[2]],
+                    [matrixA[3], matrixA[4], matrixA[5]],
+                    [matrixA[6], matrixA[7], matrixA[8]]
+                ]);
+                
+                switch(operation) {
+                    case 'determinant':
+                        const det = math.det(A);
+                        resultText = `Определитель матрицы A = ${det}`;
+                        break;
+                        
+                    case 'inverse':
+                        const invA = math.inv(A);
+                        resultText = 'Обратная матрица A⁻¹:\n\n';
+                        resultText += formatMatrix(invA);
+                        break;
+                        
+                    case 'multiply':
+                        const matrixB = getMatrixValues('matrix-b');
+                        const B = math.matrix([
+                            [matrixB[0], matrixB[1], matrixB[2]],
+                            [matrixB[3], matrixB[4], matrixB[5]],
+                            [matrixB[6], matrixB[7], matrixB[8]]
+                        ]);
+                        const mult = math.multiply(A, B);
+                        resultText = 'Результат умножения матриц A × B:\n\n';
+                        resultText += formatMatrix(mult);
+                        break;
+                        
+                    case 'add':
+                        const matrixBAdd = getMatrixValues('matrix-b');
+                        const BAdd = math.matrix([
+                            [matrixBAdd[0], matrixBAdd[1], matrixBAdd[2]],
+                            [matrixBAdd[3], matrixBAdd[4], matrixBAdd[5]],
+                            [matrixBAdd[6], matrixBAdd[7], matrixBAdd[8]]
+                        ]);
+                        const sum = math.add(A, BAdd);
+                        resultText = 'Результат сложения матриц A + B:\n\n';
+                        resultText += formatMatrix(sum);
+                        break;
+                }
+            } catch (error) {
+                resultText = `Ошибка: ${error.message}`;
+            }
+            
+            document.getElementById('matrix-result').textContent = resultText;
+        }
+
+        function getMatrixValues(matrixId) {
+            const inputs = document.querySelectorAll(`#${matrixId} input`);
+            const values = [];
+            
+            for (let i = 0; i < inputs.length; i++) {
+                values.push(parseFloat(inputs[i].value) || 0);
+            }
+            
+            return values;
+        }
+
+        function formatMatrix(matrix) {
+            const size = matrix.size();
+            let result = '';
+            
+            for (let i = 0; i < size[0]; i++) {
+                let row = '';
+                for (let j = 0; j < size[1]; j++) {
+                    row += matrix.get([i, j]).toFixed(2) + '\t';
+                }
+                result += row + '\n';
+            }
+            
+            return result;
+        }
+
+        // Функции для построения графиков
+        function drawGraph() {
+            const functionText = document.getElementById('graph-function').value;
+            const xMin = parseFloat(document.getElementById('x-min').value);
+            const xMax = parseFloat(document.getElementById('x-max').value);
+            
+            try {
+                // Генерируем данные для графика
+                const xValues = [];
+                const yValues = [];
+                const step = (xMax - xMin) / 100;
+                
+                for (let x = xMin; x <= xMax; x += step) {
+                    xValues.push(x);
+                    // Используем math.js для вычисления значения функции
+                    const expr = math.compile(functionText);
+                    const y = expr.evaluate({x: x});
+                    yValues.push(y);
+                }
+                
+                // Создаем график с помощью Plotly
+                const trace = {
+                    x: xValues,
+                    y: yValues,
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: {color: '#e63946', width: 2}
+                };
+                
+                const layout = {
+                    title: `График функции: ${functionText}`,
+                    plot_bgcolor: '#222',
+                    paper_bgcolor: '#222',
+                    font: {color: '#f1faee'},
+                    xaxis: {gridcolor: '#444', zerolinecolor: '#666'},
+                    yaxis: {gridcolor: '#444', zerolinecolor: '#666'}
+                };
+                
+                Plotly.newPlot('graph-container', [trace], layout, {displayModeBar: false});
+            } catch (error) {
+                document.getElementById('graph-container').innerHTML = 
+                    `<div style="color: #e63946; padding: 20px; text-align: center;">Ошибка: ${error.message}</div>`;
+            }
+        }
+
+        // Функции для решения уравнений
+        function solveEquation() {
+            const type = document.getElementById('equation-type').value;
+            let resultText = '';
+            
+            try {
+                switch(type) {
+                    case 'linear':
+                        const a = parseFloat(document.getElementById('linear-a').value);
+                        const b = parseFloat(document.getElementById('linear-b').value);
+                        
+                        if (a === 0) {
+                            resultText = 'Коэффициент a не может быть равен нулю';
+                        } else {
+                            const x = -b / a;
+                            resultText = `Решение: x = ${x.toFixed(4)}`;
+                        }
+                        break;
+                        
+                    case 'quadratic':
+                        const aq = parseFloat(document.getElementById('quadratic-a').value);
+                        const bq = parseFloat(document.getElementById('quadratic-b').value);
+                        const cq = parseFloat(document.getElementById('quadratic-c').value);
+                        
+                        const discriminant = bq * bq - 4 * aq * cq;
+                        
+                        if (discriminant < 0) {
+                            resultText = 'Уравнение не имеет действительных корней';
+                        } else if (discriminant === 0) {
+                            const x = -bq / (2 * aq);
+                            resultText = `Уравнение имеет один корень: x = ${x.toFixed(4)}`;
+                        } else {
+                            const x1 = (-bq + Math.sqrt(discriminant)) / (2 * aq);
+                            const x2 = (-bq - Math.sqrt(discriminant)) / (2 * aq);
+                            resultText = `Уравнение имеет два корня:\nx₁ = ${x1.toFixed(4)}\nx₂ = ${x2.toFixed(4)}`;
+                        }
+                        break;
+                        
+                    case 'system':
+                        const a1 = parseFloat(document.getElementById('system-a1').value);
+                        const b1 = parseFloat(document.getElementById('system-b1').value);
+                        const c1 = parseFloat(document.getElementById('system-c1').value);
+                        const a2 = parseFloat(document.getElementById('system-a2').value);
+                        const b2 = parseFloat(document.getElementById('system-b2').value);
+                        const c2 = parseFloat(document.getElementById('system-c2').value);
+                        
+                        const determinant = a1 * b2 - a2 * b1;
+                        
+                        if (determinant === 0) {
+                            resultText = 'Система не имеет единственного решения';
+                        } else {
+                            const x = (c1 * b2 - c2 * b1) / determinant;
+                            const y = (a1 * c2 - a2 * c1) / determinant;
+                            resultText = `Решение системы:\nx = ${x.toFixed(4)}\ny = ${y.toFixed(4)}`;
+                        }
+                        break;
+                }
+            } catch (error) {
+                resultText = `Ошибка: ${error.message}`;
+            }
+            
+            document.getElementById('equation-result').textContent = resultText;
+        }
+
+        // Функции для статистики
+        function calculateStatistics() {
+            const dataText = document.getElementById('stat-data').value;
+            let resultText = '';
+            
+            try {
+                // Преобразуем строку в массив чисел
+                const data = dataText.split(/[,\s]+/).map(Number).filter(n => !isNaN(n));
+                
+                if (data.length === 0) {
+                    throw new Error('Нет корректных данных для обработки');
+                }
+                
+                resultText = `Данные: ${data.join(', ')}\n\n`;
+                
+                // Вычисляем выбранные статистические показатели
+                if (document.getElementById('stat-mean').checked) {
+                    const mean = data.reduce((a, b) => a + b, 0) / data.length;
+                    resultText += `Среднее значение: ${mean.toFixed(4)}\n`;
+                }
+                
+                if (document.getElementById('stat-median').checked) {
+                    const sorted = [...data].sort((a, b) => a - b);
+                    const mid = Math.floor(sorted.length / 2);
+                    const median = sorted.length % 2 !== 0 ? 
+                        sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+                    resultText += `Медиана: ${median.toFixed(4)}\n`;
+                }
+                
+                if (document.getElementById('stat-mode').checked) {
+                    const frequency = {};
+                    data.forEach(num => {
+                        frequency[num] = (frequency[num] || 0) + 1;
+                    });
+                    
+                    const maxFreq = Math.max(...Object.values(frequency));
+                    const modes = Object.keys(frequency).filter(num => frequency[num] === maxFreq);
+                    
+                    resultText += `Мода: ${modes.join(', ')} (встречается ${maxFreq} раз)\n`;
+                }
+                
+                if (document.getElementById('stat-variance').checked || document.getElementById('stat-stddev').checked) {
+                    const mean = data.reduce((a, b) => a + b, 0) / data.length;
+                    const variance = data.reduce((sum, num) => sum + Math.pow(num - mean, 2), 0) / data.length;
+                    
+                    if (document.getElementById('stat-variance').checked) {
+                        resultText += `Дисперсия: ${variance.toFixed(4)}\n`;
+                    }
+                    
+                    if (document.getElementById('stat-stddev').checked) {
+                        const stdDev = Math.sqrt(variance);
+                        resultText += `Стандартное отклонение: ${stdDev.toFixed(4)}\n`;
+                    }
+                }
+            } catch (error) {
+                resultText = `Ошибка: ${error.message}`;
+            }
+            
+            document.getElementById('statistics-result').textContent = resultText;
+        }
+
+        // Функции для комбинаторики
+        function calculateCombinatorics() {
+            const type = document.getElementById('combinatorics-type').value;
+            const n = parseInt(document.getElementById('combo-n').value);
+            const k = parseInt(document.getElementById('combo-k').value);
+            const elementsText = document.getElementById('combo-elements').value;
+            
+            let resultText = '';
+            
+            try {
+                if (n <= 0) throw new Error('n должно быть положительным числом');
+                if (type !== 'permutation' && k <= 0) throw new Error('k должно быть положительным числом');
+                if (type !== 'permutation' && k > n) throw new Error('k не может быть больше n');
+                
+                let elements = [];
+                if (elementsText.trim()) {
+                    elements = elementsText.split(',').map(el => el.trim()).filter(el => el);
+                    if (elements.length !== n) {
+                        resultText += `Внимание: количество элементов (${elements.length}) не совпадает с n (${n})\n\n`;
+                    }
+                } else {
+                    // Генерируем элементы по умолчанию
+                    for (let i = 1; i <= n; i++) {
+                        elements.push(`Элемент ${i}`);
+                    }
+                }
+                
+                switch(type) {
+                    case 'permutation':
+                        const permutations = factorial(n);
+                        resultText += `Количество перестановок P(${n}) = ${permutations}\n\n`;
+                        if (n <= 5) {
+                            resultText += `Все перестановки:\n${generatePermutations(elements).join('\n')}`;
+                        } else {
+                            resultText += `(Показаны только первые 10 перестановок из ${permutations})\n`;
+                            resultText += generatePermutations(elements).slice(0, 10).join('\n');
+                        }
+                        break;
+                        
+                    case 'arrangement':
+                        const arrangements = factorial(n) / factorial(n - k);
+                        resultText += `Количество размещений A(${n}, ${k}) = ${arrangements}\n\n`;
+                        if (arrangements <= 20) {
+                            resultText += `Все размещения:\n${generateArrangements(elements, k).join('\n')}`;
+                        } else {
+                            resultText += `(Показаны только первые 10 размещений из ${arrangements})\n`;
+                            resultText += generateArrangements(elements, k).slice(0, 10).join('\n');
+                        }
+                        break;
+                        
+                    case 'combination':
+                        const combinations = factorial(n) / (factorial(k) * factorial(n - k));
+                        resultText += `Количество сочетаний C(${n}, ${k}) = ${combinations}\n\n`;
+                        if (combinations <= 20) {
+                            resultText += `Все сочетания:\n${generateCombinations(elements, k).join('\n')}`;
+                        } else {
+                            resultText += `(Показаны только первые 10 сочетаний из ${combinations})\n`;
+                            resultText += generateCombinations(elements, k).slice(0, 10).join('\n');
+                        }
+                        break;
+                }
+            } catch (error) {
+                resultText = `Ошибка: ${error.message}`;
+            }
+            
+            document.getElementById('combinatorics-result').textContent = resultText;
+        }
+
+        // Вспомогательные функции для комбинаторики
+        function factorial(n) {
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function generatePermutations(elements) {
+            if (elements.length === 1) return [elements];
+            
+            const permutations = [];
+            for (let i = 0; i < elements.length; i++) {
+                const current = elements[i];
+                const remaining = [...elements.slice(0, i), ...elements.slice(i + 1)];
+                const remainingPerms = generatePermutations(remaining);
+                
+                for (const perm of remainingPerms) {
+                    permutations.push([current, ...perm].join(', '));
+                }
+            }
+            return permutations;
+        }
+
+        function generateArrangements(elements, k) {
+            if (k === 1) return elements.map(el => el);
+            
+            const arrangements = [];
+            for (let i = 0; i < elements.length; i++) {
+                const current = elements[i];
+                const remaining = [...elements.slice(0, i), ...elements.slice(i + 1)];
+                const remainingArrs = generateArrangements(remaining, k - 1);
+                
+                for (const arr of remainingArrs) {
+                    arrangements.push([current, ...(Array.isArray(arr) ? arr : [arr])].join(', '));
+                }
+            }
+            return arrangements;
+        }
+
+        function generateCombinations(elements, k) {
+            if (k === 0) return [[]];
+            if (elements.length === 0) return [];
+            
+            const [first, ...rest] = elements;
+            const withFirst = generateCombinations(rest, k - 1).map(comb => [first, ...comb]);
+            const withoutFirst = generateCombinations(rest, k);
+            
+            return [...withFirst, ...withoutFirst].map(comb => comb.join(', '));
+        }
+    </script>
+</body>
+</html>
